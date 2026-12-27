@@ -11,6 +11,7 @@ permissions:
 
 env:
   PROJECT_PATH: src/Domeneshop.Api.Client/Domeneshop.Api.Client.csproj
+  TEST_PROJECT_PATH: src/Domeneshop.Api.Client.Tests/Domeneshop.Api.Client.Tests.csproj
   PACKAGE_ID: Chhaugen.Domeneshop.Api.Client
   NUGET_SOURCE: https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json
   DOTNET_NOLOGO: true
@@ -27,21 +28,27 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: 10.0.x
+          dotnet-version: 11.0.x
 
       - name: Get version from tag
         id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Restore
-        run: dotnet restore "$PROJECT_PATH"
+        run: dotnet restore Domeneshop.Api.Client.slnx
 
       - name: Build
         run: >
-          dotnet build "$PROJECT_PATH"
+          dotnet build Domeneshop.Api.Client.slnx
           --configuration Release
           --no-restore
           -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Run simulated tests
+        run: >
+          dotnet run --project "$TEST_PROJECT_PATH"
+          --configuration Release
+          --no-build
 
       - name: Pack
         run: >

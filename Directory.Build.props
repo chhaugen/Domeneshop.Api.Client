@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
+    <GlobalTargetFramework>net11.0</GlobalTargetFramework>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
