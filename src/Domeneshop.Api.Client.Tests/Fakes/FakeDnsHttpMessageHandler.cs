@@ -14,7 +14,7 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
     [GeneratedRegex(@"/domains/(?<domainId>\d+)/dns/(?<recordId>\d+)/?$", RegexOptions.Compiled | RegexOptions.CultureInvariant)]
     private static partial Regex _itemPath { get; }
 
-    private readonly Dictionary<(int DomainId, int RecordId), RecordModel> _records = new();
+    private readonly Dictionary<(int DomainId, int RecordId), DnsRecordModel> _records = new();
     private int _nextId = 1;
 
     protected override async Task<HttpResponseMessage> SendAsync(
@@ -89,7 +89,7 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
         parameters.TryGetValue("host", out var host);
         parameters.TryGetValue("type", out var type);
 
-        IReadOnlyList<RecordModel> records = _records
+        IReadOnlyList<DnsRecordModel> records = _records
             .Where(entry => entry.Key.DomainId == domainId)
             .Select(entry => entry.Value)
             .Where(record => host is null || record.Host == host)
@@ -100,7 +100,7 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
 
         return JsonResponse(
             HttpStatusCode.OK,
-            Serialize(records, typeof(IReadOnlyList<RecordModel>)));
+            Serialize(records, typeof(IReadOnlyList<DnsRecordModel>)));
     }
 
     private HttpResponseMessage GetRecord(int domainId, int recordId)
@@ -110,7 +110,7 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
 
         return JsonResponse(
             HttpStatusCode.OK,
-            Serialize(record, typeof(RecordModel)));
+            Serialize(record, typeof(DnsRecordModel)));
     }
 
     private async Task<HttpResponseMessage> UpdateRecord(
@@ -141,11 +141,11 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
         return new HttpResponseMessage(HttpStatusCode.NoContent);
     }
 
-    private static RecordModel? DeserializeRecord(string json) =>
+    private static DnsRecordModel? DeserializeRecord(string json) =>
         JsonSerializer.Deserialize(
             json,
-            typeof(RecordModel),
-            DomeneshopJsonSerializerContext.Default) as RecordModel;
+            typeof(DnsRecordModel),
+            DomeneshopJsonSerializerContext.Default) as DnsRecordModel;
 
     private static string Serialize(object value, Type type) =>
         JsonSerializer.Serialize(value, type, DomeneshopJsonSerializerContext.Default);

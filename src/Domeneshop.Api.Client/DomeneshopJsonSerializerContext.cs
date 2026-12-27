@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Chhaugen.Domeneshop.Api.Client;
 
+[JsonSourceGenerationOptions(AllowOutOfOrderMetadataProperties = true)]
 [JsonSerializable(typeof(AddDnsRecordResponseModel))]
 [JsonSerializable(typeof(DomainModel))]
 [JsonSerializable(typeof(IReadOnlyList<DomainModel>))]
@@ -14,8 +15,15 @@ namespace Chhaugen.Domeneshop.Api.Client;
 [JsonSerializable(typeof(IReadOnlyList<InvoiceModel>))]
 [JsonSerializable(typeof(InvoiceStatusEnum))]
 [JsonSerializable(typeof(InvoiceTypeEnum))]
-[JsonSerializable(typeof(RecordModel))]
-[JsonSerializable(typeof(IReadOnlyList<RecordModel>))]
+[JsonSerializable(typeof(DnsRecordModel))]
+[JsonSerializable(typeof(ARecordModel))]
+[JsonSerializable(typeof(AaaaRecordModel))]
+[JsonSerializable(typeof(CnameRecordModel))]
+[JsonSerializable(typeof(MxRecordModel))]
+[JsonSerializable(typeof(SrvRecordModel))]
+[JsonSerializable(typeof(TlsaRecordModel))]
+[JsonSerializable(typeof(TxtRecordModel))]
+[JsonSerializable(typeof(IReadOnlyList<DnsRecordModel>))]
 [JsonSerializable(typeof(RecordTypeEnum))]
 [JsonSerializable(typeof(StatusEnum))]
 [JsonSerializable(typeof(WebhotelEnum))]

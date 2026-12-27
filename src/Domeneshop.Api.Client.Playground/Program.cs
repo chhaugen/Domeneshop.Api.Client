@@ -1,4 +1,4 @@
-﻿using Chhaugen.Domeneshop.Api.Client.Models;
+using Chhaugen.Domeneshop.Api.Client.Models;
 using Microsoft.Extensions.Configuration.UserSecrets;
 using Refit;
 using System.Net.Http.Headers;
@@ -74,14 +74,13 @@ internal class Program
         
         if (recordId == default)
         {
-            var newRecord = new RecordModel()
+            var newRecord = new ARecordModel
             {
                 Host = host,
                 TimeToLiveSeconds = 60,
-                Type = RecordTypeEnum.A,
                 Data = "127.0.0.1"
             };
-            WriteJson(newRecord);
+            WriteJson<DnsRecordModel>(newRecord);
 
             using var addRecordResponse = await domeneshopApi.AddDnsRecordAsync(domain.Id, newRecord);
             await addRecordResponse.EnsureSuccessStatusCodeAsync();
@@ -94,8 +93,11 @@ internal class Program
 
         var record = await domeneshopApi.FindDnsRecordByIdAsync(domain.Id, recordId);
 
-        record = record with { Data = "127.0.0.2" };
-        await domeneshopApi.UpdateDnsRecordByIdAsync(domain.Id, recordId, record);
+        if (record is not ARecordModel aRecord)
+            throw new InvalidOperationException("Expected the DNS record to be an A record.");
+
+        var updatedRecord = aRecord with { Data = "127.0.0.2" };
+        await domeneshopApi.UpdateDnsRecordByIdAsync(domain.Id, recordId, updatedRecord);
 
         await domeneshopApi.DeleteDnsRecordByIdAsync(domain.Id, recordId);
 

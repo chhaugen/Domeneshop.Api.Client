@@ -7,7 +7,8 @@ public static class DomeneshopRefitSettings
 {
     private static readonly JsonSerializerOptions _jsonSerializerOptions = new(JsonSerializerDefaults.Web)
     {
-        TypeInfoResolver = DomeneshopJsonSerializerContext.Default
+        TypeInfoResolver = DomeneshopJsonSerializerContext.Default,
+        AllowOutOfOrderMetadataProperties = true
     };
 
     public static RefitSettings ApplyDefaults(this RefitSettings refitSettings)

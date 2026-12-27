@@ -17,7 +17,7 @@ public interface IDnsEndpoints
     /// <param name="type" example="A">Only return records whose `type` field matches this string</param>
     /// <param name="cancellationToken"></param>
     [Get($"/domains/{{{nameof(domainId)}}}/dns")]
-    Task<IReadOnlyList<RecordModel>> ListDnsRecordsAsync(int domainId, string? host = null, RecordTypeEnum? type = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DnsRecordModel>> ListDnsRecordsAsync(int domainId, string? host = null, RecordTypeEnum? type = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Add DNS record and expose the full HTTP response, including the Location header.
@@ -26,13 +26,13 @@ public interface IDnsEndpoints
     /// <param name="record"></param>
     /// <param name="cancellationToken"></param>
     [Post($"/domains/{{{nameof(domainId)}}}/dns")]
-    Task<ApiResponse<AddDnsRecordResponseModel>> AddDnsRecordAsync(int domainId, RecordModel record, CancellationToken cancellationToken = default);
+    Task<ApiResponse<AddDnsRecordResponseModel>> AddDnsRecordAsync(int domainId, DnsRecordModel record, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Update DNS record by ID
     /// </summary>
     [Get($"/domains/{{{nameof(domainId)}}}/dns/{{{nameof(recordId)}}}")]
-    Task<RecordModel> FindDnsRecordByIdAsync(int domainId, int recordId, CancellationToken cancellationToken = default);
+    Task<DnsRecordModel> FindDnsRecordByIdAsync(int domainId, int recordId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// 
@@ -43,7 +43,7 @@ public interface IDnsEndpoints
     /// <param name="cancellationToken"></param>
     /// <returns></returns>
     [Put($"/domains/{{{nameof(domainId)}}}/dns/{{{nameof(recordId)}}}")]
-    Task UpdateDnsRecordByIdAsync(int domainId, int recordId, RecordModel record, CancellationToken cancellationToken = default);
+    Task UpdateDnsRecordByIdAsync(int domainId, int recordId, DnsRecordModel record, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Delete DNS record by ID
