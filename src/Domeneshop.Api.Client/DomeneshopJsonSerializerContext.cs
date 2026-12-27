@@ -4,6 +4,9 @@ using System.Text.Json.Serialization;
 
 namespace Chhaugen.Domeneshop.Api.Client;
 
+/// <summary>
+/// Provides source-generated JSON serialization metadata for Domeneshop API models.
+/// </summary>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web, AllowOutOfOrderMetadataProperties = true)]
 [JsonSerializable(typeof(AddDnsRecordResponseModel))]
 [JsonSerializable(typeof(DomainModel))]

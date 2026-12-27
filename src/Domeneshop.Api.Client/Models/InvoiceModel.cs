@@ -4,17 +4,17 @@ using System.Text.Json.Serialization;
 namespace Chhaugen.Domeneshop.Api.Client.Models;
 
 /// <summary>
-/// Invoice
+/// An invoice or credit note.
 /// </summary>
-/// <param name="Id">Invoice ID/number</param>
-/// <param name="Type"></param>
-/// <param name="Amount"></param>
-/// <param name="Currency"></param>
-/// <param name="DueDate">The invoice due date. Only available for type `invoice`.</param>
-/// <param name="IssuedDate">The date when the invoice was issued.</param>
-/// <param name="PaidDate">The payment date. Only available if the invoice has status `paid`.</param>
-/// <param name="Status">`settled` is only applicable to credit notes. These are usually created if domains have been</param>
-/// <param name="Url"></param>
+/// <param name="Id">The invoice ID or number.</param>
+/// <param name="Type">The invoice type.</param>
+/// <param name="Amount">The invoice amount.</param>
+/// <param name="Currency">The invoice currency.</param>
+/// <param name="DueDate">The invoice due date, if applicable.</param>
+/// <param name="IssuedDate">The invoice issue date.</param>
+/// <param name="PaidDate">The payment date, if applicable.</param>
+/// <param name="Status">The invoice status.</param>
+/// <param name="Url">The invoice URL.</param>
 public record InvoiceModel(
     [property: JsonPropertyName("id")]
     int Id = default,

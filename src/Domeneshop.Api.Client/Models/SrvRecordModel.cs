@@ -7,18 +7,33 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// </summary>
 public sealed record class SrvRecordModel : DnsRecordModel
 {
+    /// <summary>
+    /// The service host name.
+    /// </summary>
     [JsonPropertyName("data")]
     public string? Data { get; init; }
 
+    /// <summary>
+    /// The service priority.
+    /// </summary>
     [JsonPropertyName("priority")]
     public short? Priority { get; init; }
 
+    /// <summary>
+    /// The service weight.
+    /// </summary>
     [JsonPropertyName("weight")]
     public short? Weight { get; init; }
 
+    /// <summary>
+    /// The service port.
+    /// </summary>
     [JsonPropertyName("port")]
     public short? Port { get; init; }
 
+    /// <summary>
+    /// Gets the DNS record type.
+    /// </summary>
     [JsonIgnore]
     public override RecordTypeEnum Type => RecordTypeEnum.SRV;
 }

@@ -9,9 +9,19 @@ namespace Chhaugen.Domeneshop.Api.Client;
 public interface IInvoicesEndpoints
 {
 
+    /// <summary>
+    /// Lists invoices for the account.
+    /// </summary>
+    /// <param name="status">Optional invoice status filter.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
     [Get("/invoices")]
     Task<IReadOnlyList<InvoiceModel>> ListInvoices(InvoiceStatusEnum? status = null, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Finds an invoice by its invoice number.
+    /// </summary>
+    /// <param name="invoiceId">The invoice number.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
     [Get($"/invoices/{{{nameof(invoiceId)}}}")]
     Task<InvoiceModel> FindInvoiceByInvoiceNumberAsync(int invoiceId, CancellationToken cancellationToken = default);
 }

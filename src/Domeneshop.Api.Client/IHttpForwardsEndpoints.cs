@@ -16,7 +16,7 @@ public interface IHttpForwardsEndpoints
     /// List all forwards for the specified domain.
     /// </summary>
     /// <param name="domainId">ID of the domain</param>
-    /// <param name="cancellationToken"></param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
     [Get($"/domains/{{{nameof(domainId)}}}/forwards/")]
     Task<IReadOnlyList<HttpForwardModel>> ListForwardsAsync(int domainId, CancellationToken cancellationToken = default);
 
@@ -27,8 +27,8 @@ public interface IHttpForwardsEndpoints
     /// of types `A`, `AAAA`, `ANAME` or `CNAME`.
     /// </summary>
     /// <param name="domainId">ID of the domain</param>
-    /// <param name="forward"></param>
-    /// <param name="cancellationToken"></param>
+    /// <param name="forward">The HTTP forward to create or update.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
     [Post($"/domains/{{{nameof(domainId)}}}/forwards/")]
     Task AddForwardAsync(int domainId, HttpForwardModel forward, CancellationToken cancellationToken = default);
 
@@ -37,7 +37,7 @@ public interface IHttpForwardsEndpoints
     /// </summary>
     /// <param name="domainId">ID of the domain</param>
     /// <param name="host">Subdomain of the forward, @ for the root domain</param>
-    /// <param name="cancellationToken"></param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
     [Get($"/domains/{{{nameof(domainId)}}}/forwards/{{{nameof(host)}}}")]
     Task<HttpForwardModel> FindForwardByHostAsync(int domainId, string host, CancellationToken cancellationToken = default);
 
@@ -49,9 +49,9 @@ public interface IHttpForwardsEndpoints
     /// </summary>
     /// <param name="domainId">ID of the domain</param>
     /// <param name="host">Subdomain of the forward, @ for the root domain</param>
-    /// <param name="forward"></param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
+    /// <param name="forward">The HTTP forward to create or update.</param>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>The updated HTTP forward.</returns>
     [Put($"/domains/{{{nameof(domainId)}}}/forwards/{{{nameof(host)}}}")]
     Task<HttpForwardModel> UpdateForwardByHostAsync(int domainId, string host, HttpForwardModel forward, CancellationToken cancellationToken = default);
 
@@ -60,8 +60,8 @@ public interface IHttpForwardsEndpoints
     /// </summary>
     /// <param name="domainId">ID of the domain</param>
     /// <param name="host">Subdomain of the forward, @ for the root domain</param>
-    /// <param name="cancellationToken"></param>
-    /// <returns></returns>
+    /// <param name="cancellationToken">A token to cancel the request.</param>
+    /// <returns>A completed task when deletion succeeds.</returns>
     [Delete($"/domains/{{{nameof(domainId)}}}/forwards/{{{nameof(host)}}}")]
     Task DeleteForwardByHostAsync(int domainId, string host, CancellationToken cancellationToken = default);
 
