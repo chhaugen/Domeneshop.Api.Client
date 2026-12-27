@@ -1,4 +1,5 @@
 <Solution>
-  <Project Path="src/Domeneshop.Api.Client.Playground/Domeneshop.Api.Client.Playground.csproj" />
   <Project Path="src/Domeneshop.Api.Client/Domeneshop.Api.Client.csproj" />
+  <Project Path="src/Domeneshop.Api.Client.Tests/Domeneshop.Api.Client.Tests.csproj" />
+  <Project Path="src/Domeneshop.Api.Client.Playground/Domeneshop.Api.Client.Playground.csproj" />
 </Solution>
