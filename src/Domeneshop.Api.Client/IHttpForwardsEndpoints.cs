@@ -51,9 +51,9 @@ public interface IHttpForwardsEndpoints
     /// <param name="host">Subdomain of the forward, @ for the root domain</param>
     /// <param name="forward">The HTTP forward to create or update.</param>
     /// <param name="cancellationToken">A token to cancel the request.</param>
-    /// <returns>The updated HTTP forward.</returns>
+    /// <returns>A completed task when the update succeeds.</returns>
     [Put($"/domains/{{{nameof(domainId)}}}/forwards/{{{nameof(host)}}}")]
-    Task<HttpForwardModel> UpdateForwardByHostAsync(int domainId, string host, HttpForwardModel forward, CancellationToken cancellationToken = default);
+    Task UpdateForwardByHostAsync(int domainId, string host, HttpForwardModel forward, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Delete forward by host

@@ -8,7 +8,7 @@ A .NET 11 client library for the [Domeneshop API](https://api.domeneshop.no/), b
 - Basic authentication through `HttpClient`.
 - Source-generated `System.Text.Json` serialization for Native AOT compatibility.
 - A closed `DnsRecordModel` hierarchy with a dedicated record type for each DNS variant.
-- Simulated TUnit tests that require no credentials or network access, plus opt-in live API tests.
+- Simulated TUnit tests that require no credentials or network access, plus a manual Playground smoke test.
 
 ## Requirements
 
@@ -22,8 +22,8 @@ The simulated tests do not require credentials or network access.
 | Path | Description |
 | --- | --- |
 | `src/Domeneshop.Api.Client` | Refit client library and API models |
-| `src/Domeneshop.Api.Client.Playground` | Manual API smoke-test console application |
-| `src/Domeneshop.Api.Client.Tests` | TUnit simulated and live API tests |
+| `src/Domeneshop.Api.Client.Playground` | Manual API CRUD smoke-test console application with cleanup |
+| `src/Domeneshop.Api.Client.Tests` | TUnit simulated tests |
 | `Domeneshop.Api.Client.slnx` | Solution file |
 | `global.json` | Test runner configuration |
 
@@ -128,22 +128,30 @@ Use pattern matching when a record's variant-specific properties are needed. The
 | Domains | `ListDomainsAsync`, `FindDomainByIdAsync` |
 | DNS | `ListDnsRecordsAsync`, `AddDnsRecordAsync`, `FindDnsRecordByIdAsync`, `UpdateDnsRecordByIdAsync`, `DeleteDnsRecordByIdAsync` |
 | HTTP forwards | `ListForwardsAsync`, `AddForwardAsync`, `FindForwardByHostAsync`, `UpdateForwardByHostAsync`, `DeleteForwardByHostAsync` |
-| Invoices | `ListInvoices`, `FindInvoiceByInvoiceNumberAsync` |
+| Invoices | `ListInvoicesAsync`, `FindInvoiceByInvoiceNumberAsync` |
 | Dynamic DNS | `DdnsUpdateAsync` |
 
 All endpoints are exposed through `IDomeneshopEndpoints`.
 
 ## Playground
 
-The Playground is a manual smoke test, not the automated test harness. It can create, update, and delete DNS records and HTTP forwards, and can issue Dynamic DNS updates. Use a dedicated test account and domain.
+The Playground is a manual smoke test, not the automated test harness. It exercises all endpoint groups:
 
-From the repository root, pass the token and secret as arguments:
+- Domain list, filter, and lookup operations.
+- DNS list, filtered list, create, lookup, update, and delete operations using a uniquely named A record.
+- HTTP forward list, create, lookup, update, and delete operations.
+- Dynamic DNS create/update operations, with the resulting DNS record cleaned up.
+- Invoice list, status filters, and lookup operations when invoices are available.
+
+Each run uses unique DNS and forward host names. Forward test hosts are generated without hyphens to work around an observed Domeneshop forward-item route issue; the client does not reject hyphenated hosts. The Playground does not modify pre-existing records, and cleanup runs after both successful and failed runs. A successful run verifies that no test resources remain. Use a dedicated test account and domain.
+
+From the repository root, pass the token, secret, and optionally the domain ID:
 
 ```powershell
-dotnet run --project src/Domeneshop.Api.Client.Playground/Domeneshop.Api.Client.Playground.csproj -- "your-token" "your-secret"
+dotnet run --project src/Domeneshop.Api.Client.Playground/Domeneshop.Api.Client.Playground.csproj -- "your-token" "your-secret" "your-domain-id"
 ```
 
-When no arguments are supplied, the Playground reads `Token` and `Secret` from its .NET user secrets.
+The domain ID is optional; without it, the Playground selects the first DNS-enabled domain. When no arguments are supplied, configuration is read from user secrets first and environment variables take precedence. Supported keys are `Domeneshop:Token`, `Domeneshop:Secret`, and `Domeneshop:DomainId` (environment variables use `__`, such as `Domeneshop__Token`). Explicit command-line arguments take precedence over configuration.
 
 ## Tests
 
@@ -156,26 +164,6 @@ The simulated suite covers all endpoint groups exposed by `IDomeneshopEndpoints`
 ```powershell
 dotnet run --project src/Domeneshop.Api.Client.Tests/Domeneshop.Api.Client.Tests.csproj
 ```
-
-### Live API tests
-
-Live tests are opt-in and are excluded from normal runs. Configure a dedicated test domain and credentials using .NET user secrets or environment variables. From `src/Domeneshop.Api.Client.Tests`, the supported keys are:
-
-- `Domeneshop:Token`
-- `Domeneshop:Secret`
-- `Domeneshop:DomainId`
-- `Domeneshop:RunLiveTests`
-- Optional: `Domeneshop:BaseAddress`
-
-Environment variable names use `__`, for example `Domeneshop__RunLiveTests`. Environment values take precedence over user secrets.
-
-Run only the live DNS test:
-
-```powershell
-dotnet run --project src/Domeneshop.Api.Client.Tests/Domeneshop.Api.Client.Tests.csproj -- --treenode-filter "/*/*/LiveDnsTests/*"
-```
-
-The live test creates a uniquely named DNS record and cleans it up in an `[After(Test)]` hook, including when the test fails. Do not use a production domain. See [the test README](src/Domeneshop.Api.Client.Tests/README.md) for the complete configuration and filtering commands.
 
 ### Native AOT
 
@@ -192,7 +180,7 @@ The GitHub Actions workflow publishes the `Chhaugen.Domeneshop.Api.Client` packa
 
 ## Project notes
 
-- The Playground and live tests can modify real Domeneshop resources; use dedicated test resources.
+- The Playground can modify real Domeneshop resources; use a dedicated test domain. Its unique test resources are removed during cleanup.
 
 ## License
 

@@ -114,7 +114,7 @@ public sealed class DnsEndpointsTests : IDisposable
         var caa = records[0] as CaaDnsRecordModel
             ?? throw new InvalidOperationException("Expected a CAA DNS record.");
         await Assert.That(caa.Flags.GetValueOrDefault()).IsEqualTo(128);
-        await Assert.That(caa.Tag).IsEqualTo("1");
+        await Assert.That(caa.Tag.GetValueOrDefault()).IsEqualTo(1);
 
         var ds = records[1] as DsDnsRecordModel
             ?? throw new InvalidOperationException("Expected a DS DNS record.");
@@ -148,6 +148,57 @@ public sealed class DnsEndpointsTests : IDisposable
     }
 
     [Test]
+    public async Task CaaRecordJsonUsesApiStringValues()
+    {
+        var record = new CaaDnsRecordModel
+        {
+            Host = "caa",
+            Flags = 128,
+            Tag = 1,
+            Data = "letsencrypt.org"
+        };
+
+        var json = JsonSerializer.Serialize(
+            record,
+            typeof(DnsRecordModel),
+            DomeneshopJsonSerializerContext.Default);
+
+        using var document = JsonDocument.Parse(json);
+        var root = document.RootElement;
+        await Assert.That(root.GetProperty("flags").GetString()).IsEqualTo("128");
+        await Assert.That(root.GetProperty("tag").GetString()).IsEqualTo("1");
+    }
+
+    [Test]
+    public async Task NumericRecordFieldsJsonUseApiStringValues()
+    {
+        (DnsRecordModel Record, string[] Properties)[] records =
+        [
+            (new MxDnsRecordModel { Priority = 10 }, ["priority"]),
+            (new SrvDnsRecordModel { Priority = 10, Weight = 20, Port = 443 }, ["priority", "weight", "port"]),
+            (new TlsaDnsRecordModel { Usage = 3, Selector = 1, Dtype = 1 }, ["usage", "selector", "dtype"]),
+            (new DsDnsRecordModel { Tag = 9986, Alg = 8, Digest = 2 }, ["tag", "alg", "digest"]),
+            (new HttpsDnsRecordModel { Priority = 1 }, ["priority"]),
+            (new SvcbDnsRecordModel { Priority = 1 }, ["priority"])
+        ];
+
+        foreach (var (record, properties) in records)
+        {
+            var json = JsonSerializer.Serialize(
+                record,
+                typeof(DnsRecordModel),
+                DomeneshopJsonSerializerContext.Default);
+
+            using var document = JsonDocument.Parse(json);
+            foreach (var property in properties)
+            {
+                await Assert.That(document.RootElement.GetProperty(property).ValueKind)
+                    .IsEqualTo(JsonValueKind.String);
+            }
+        }
+    }
+
+    [Test]
     public async Task DnsRecordHierarchyRoundTripsAllTypes()
     {
         DnsRecordModel[] records =
@@ -159,7 +210,7 @@ public sealed class DnsEndpointsTests : IDisposable
             {
                 Host = "hierarchy-caa",
                 Flags = 128,
-                Tag = "issue",
+                Tag = 1,
                 Data = "letsencrypt.org"
             },
             new CnameDnsRecordModel { Host = "hierarchy-cname", Data = "target.example.com" },

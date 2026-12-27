@@ -11,6 +11,7 @@ public sealed record class HttpsDnsRecordModel : DnsRecordModel
     /// The HTTPS service priority.
     /// </summary>
     [JsonPropertyName("priority")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public int? Priority { get; init; }
 
     /// <summary>

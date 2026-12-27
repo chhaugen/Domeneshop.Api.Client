@@ -110,10 +110,13 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
 
     public string? LastMyIp { get; private set; }
 
+    public Uri? LastRequestUri { get; private set; }
+
     protected override async Task<HttpResponseMessage> SendAsync(
         HttpRequestMessage request,
         CancellationToken cancellationToken)
     {
+        LastRequestUri = request.RequestUri;
         var path = request.RequestUri?.AbsolutePath ?? string.Empty;
 
         if (_domainsPath.IsMatch(path) && request.Method == HttpMethod.Get)
@@ -264,7 +267,7 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
 
         var updated = forward with { Host = host };
         _forwards[key] = updated;
-        return JsonResponse(HttpStatusCode.OK, Serialize(updated, typeof(HttpForwardModel)));
+        return new HttpResponseMessage(HttpStatusCode.NoContent);
     }
 
     private HttpResponseMessage DeleteForward(int domainId, string host)

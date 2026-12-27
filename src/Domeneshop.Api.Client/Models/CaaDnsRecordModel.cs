@@ -8,16 +8,18 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 public sealed record class CaaDnsRecordModel : DnsRecordModel
 {
     /// <summary>
-    /// The CAA flags.
+    /// The CAA flags. The API values are "0" and "128".
     /// </summary>
     [JsonPropertyName("flags")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public int? Flags { get; init; }
 
     /// <summary>
-    /// The CAA property tag.
+    /// The CAA property tag: "0" for issue, "1" for issuewild, or "2" for iodef.
     /// </summary>
     [JsonPropertyName("tag")]
-    public string? Tag { get; init; }
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    public int? Tag { get; init; }
 
     /// <summary>
     /// The CAA property value.

@@ -11,6 +11,7 @@ public sealed record class SvcbDnsRecordModel : DnsRecordModel
     /// The service binding priority.
     /// </summary>
     [JsonPropertyName("priority")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public int? Priority { get; init; }
 
     /// <summary>

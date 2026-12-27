@@ -11,18 +11,21 @@ public sealed record class DsDnsRecordModel : DnsRecordModel
     /// The DNSKEY key tag.
     /// </summary>
     [JsonPropertyName("tag")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public int? Tag { get; init; }
 
     /// <summary>
     /// The DNSSEC signing algorithm.
     /// </summary>
     [JsonPropertyName("alg")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public int? Alg { get; init; }
 
     /// <summary>
     /// The digest type.
     /// </summary>
     [JsonPropertyName("digest")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public int? Digest { get; init; }
 
     /// <summary>

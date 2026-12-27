@@ -17,18 +17,21 @@ public sealed record class SrvDnsRecordModel : DnsRecordModel
     /// The service priority.
     /// </summary>
     [JsonPropertyName("priority")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public short? Priority { get; init; }
 
     /// <summary>
     /// The service weight.
     /// </summary>
     [JsonPropertyName("weight")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public short? Weight { get; init; }
 
     /// <summary>
     /// The service port.
     /// </summary>
     [JsonPropertyName("port")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public short? Port { get; init; }
 
     /// <summary>

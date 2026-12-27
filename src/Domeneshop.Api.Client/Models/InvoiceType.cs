@@ -13,6 +13,6 @@ public enum InvoiceType
     Invoice,
 
     /// <summary>A credit note.</summary>
-    [JsonStringEnumMemberName("credit_node")]
+    [JsonStringEnumMemberName("credit_note")]
     CreditNode
 }

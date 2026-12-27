@@ -20,10 +20,11 @@ public sealed class HttpForwardsEndpointsTests : FakeApiTestBase
         var found = await Api.FindForwardByHostAsync(1, host);
         await Assert.That(found.Url).IsEqualTo("https://example.com");
 
-        var updated = await Api.UpdateForwardByHostAsync(
+        await Api.UpdateForwardByHostAsync(
             1,
             host,
             found with { Url = "https://example.org" });
+        var updated = await Api.FindForwardByHostAsync(1, host);
         await Assert.That(updated.Url).IsEqualTo("https://example.org");
 
         var forwards = await Api.ListForwardsAsync(1);

@@ -17,6 +17,7 @@ public sealed record class MxDnsRecordModel : DnsRecordModel
     /// The mail server priority.
     /// </summary>
     [JsonPropertyName("priority")]
+    [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
     public short? Priority { get; init; }
 
     /// <summary>
