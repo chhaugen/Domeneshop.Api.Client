@@ -35,5 +35,5 @@ public sealed record class SrvRecordModel : DnsRecordModel
     /// Gets the DNS record type.
     /// </summary>
     [JsonIgnore]
-    public override RecordTypeEnum Type => RecordTypeEnum.SRV;
+    public override RecordType Type => RecordType.SRV;
 }

@@ -17,7 +17,7 @@ public interface IDnsEndpoints
     /// <param name="type" example="A">Only return records whose `type` field matches this string</param>
     /// <param name="cancellationToken">A token to cancel the request.</param>
     [Get($"/domains/{{{nameof(domainId)}}}/dns")]
-    Task<IReadOnlyList<DnsRecordModel>> ListDnsRecordsAsync(int domainId, string? host = null, RecordTypeEnum? type = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DnsRecordModel>> ListDnsRecordsAsync(int domainId, string? host = null, RecordType? type = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Add DNS record and expose the full HTTP response, including the Location header.

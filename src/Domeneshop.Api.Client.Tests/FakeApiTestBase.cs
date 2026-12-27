@@ -28,5 +28,6 @@ public abstract class FakeApiTestBase : IDisposable
     {
         _httpClient.Dispose();
         Handler.Dispose();
+        GC.SuppressFinalize(this);
     }
 }

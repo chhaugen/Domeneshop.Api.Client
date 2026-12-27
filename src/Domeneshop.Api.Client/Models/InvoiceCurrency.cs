@@ -5,8 +5,8 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// Invoice currencies.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<InvoiceCurrencyEnum>))]
-public enum InvoiceCurrencyEnum
+[JsonConverter(typeof(JsonStringEnumConverter<InvoiceCurrency>))]
+public enum InvoiceCurrency
 {
     /// <summary>Norwegian krone.</summary>
     [JsonStringEnumMemberName("NOK")]

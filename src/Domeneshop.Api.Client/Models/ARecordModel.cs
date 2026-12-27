@@ -17,5 +17,5 @@ public sealed record class ARecordModel : DnsRecordModel
     /// Gets the DNS record type.
     /// </summary>
     [JsonIgnore]
-    public override RecordTypeEnum Type => RecordTypeEnum.A;
+    public override RecordType Type => RecordType.A;
 }

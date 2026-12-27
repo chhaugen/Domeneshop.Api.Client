@@ -5,8 +5,8 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// Domain statuses.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<StatusEnum>))]
-public enum StatusEnum
+[JsonConverter(typeof(JsonStringEnumConverter<Status>))]
+public enum Status
 {
     /// <summary>The domain is active.</summary>
     [JsonStringEnumMemberName("active")]

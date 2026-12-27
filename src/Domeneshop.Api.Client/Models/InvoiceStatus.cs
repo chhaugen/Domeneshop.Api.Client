@@ -5,8 +5,8 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// Invoice statuses.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<InvoiceStatusEnum>))]
-public enum InvoiceStatusEnum
+[JsonConverter(typeof(JsonStringEnumConverter<InvoiceStatus>))]
+public enum InvoiceStatus
 {
     /// <summary>The invoice is unpaid.</summary>
     [JsonStringEnumMemberName("unpaid")]

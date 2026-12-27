@@ -6,13 +6,13 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// Base type for DNS records. The closed hierarchy contains one record type for each DNS record variant.
 /// </summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
-[JsonDerivedType(typeof(ARecordModel), nameof(RecordTypeEnum.A))]
-[JsonDerivedType(typeof(AaaaRecordModel), nameof(RecordTypeEnum.AAAA))]
-[JsonDerivedType(typeof(CnameRecordModel), nameof(RecordTypeEnum.CNAME))]
-[JsonDerivedType(typeof(MxRecordModel), nameof(RecordTypeEnum.MX))]
-[JsonDerivedType(typeof(SrvRecordModel), nameof(RecordTypeEnum.SRV))]
-[JsonDerivedType(typeof(TlsaRecordModel), nameof(RecordTypeEnum.TLSA))]
-[JsonDerivedType(typeof(TxtRecordModel), nameof(RecordTypeEnum.TXT))]
+[JsonDerivedType(typeof(ARecordModel), nameof(RecordType.A))]
+[JsonDerivedType(typeof(AaaaRecordModel), nameof(RecordType.AAAA))]
+[JsonDerivedType(typeof(CnameRecordModel), nameof(RecordType.CNAME))]
+[JsonDerivedType(typeof(MxRecordModel), nameof(RecordType.MX))]
+[JsonDerivedType(typeof(SrvRecordModel), nameof(RecordType.SRV))]
+[JsonDerivedType(typeof(TlsaRecordModel), nameof(RecordType.TLSA))]
+[JsonDerivedType(typeof(TxtRecordModel), nameof(RecordType.TXT))]
 public closed record class DnsRecordModel
 {
     /// <summary>
@@ -37,5 +37,5 @@ public closed record class DnsRecordModel
     /// The DNS record type.
     /// </summary>
     [JsonIgnore]
-    public abstract RecordTypeEnum Type { get; }
+    public abstract RecordType Type { get; }
 }

@@ -64,7 +64,7 @@ public sealed class DnsEndpointsTests : IDisposable
         var records = await _api.ListDnsRecordsAsync(
             1,
             host: host,
-            type: RecordTypeEnum.A);
+            type: RecordType.A);
         await Assert.That(records.Count).IsEqualTo(1);
 
         await _api.DeleteDnsRecordByIdAsync(1, recordId);
@@ -85,7 +85,7 @@ public sealed class DnsEndpointsTests : IDisposable
             ?? throw new InvalidOperationException("Expected an A DNS record.");
 
         await Assert.That(record.Data).IsEqualTo("192.0.2.1");
-        await Assert.That(record.Type).IsEqualTo(RecordTypeEnum.A);
+        await Assert.That(record.Type).IsEqualTo(RecordType.A);
     }
 
     [Test]

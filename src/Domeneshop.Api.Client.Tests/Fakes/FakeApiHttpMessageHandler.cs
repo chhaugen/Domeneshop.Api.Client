@@ -1,4 +1,5 @@
 using Chhaugen.Domeneshop.Api.Client.Models;
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -35,7 +36,7 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
         {
             Id = 1,
             Domain = "example.com",
-            Status = StatusEnum.Active,
+            Status = Status.Active,
             Renew = true,
             Registrant = "Test Registrant",
             Nameservers = new[] { "ns1.hyp.net", "ns2.hyp.net" },
@@ -44,14 +45,14 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
                 Registrar = true,
                 Dns = true,
                 Email = true,
-                Webhotel = WebhotelEnum.None
+                Webhotel = Webhotel.None
             }
         },
         new DomainModel
         {
             Id = 2,
             Domain = "example.no",
-            Status = StatusEnum.Expired,
+            Status = Status.Expired,
             Renew = false,
             Registrant = "Another Registrant",
             Nameservers = new[] { "ns1.hyp.net", "ns2.hyp.net" },
@@ -60,7 +61,7 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
                 Registrar = true,
                 Dns = true,
                 Email = false,
-                Webhotel = WebhotelEnum.WebSmall
+                Webhotel = Webhotel.WebSmall
             }
         }
     };
@@ -72,10 +73,10 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
         [1001] = new InvoiceModel
         {
             Id = 1001,
-            Type = InvoiceTypeEnum.Invoice,
+            Type = InvoiceType.Invoice,
             Amount = 12000,
-            Currency = InvoiceCurrencyEnum.NOK,
-            Status = InvoiceStatusEnum.Unpaid,
+            Currency = InvoiceCurrency.NOK,
+            Status = InvoiceStatus.Unpaid,
             DueDate = new DateOnly(2026, 2, 1),
             IssuedDate = new DateOnly(2026, 1, 15),
             Url = "https://www.domeneshop.no/invoice?nr=1001"
@@ -83,10 +84,10 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
         [1002] = new InvoiceModel
         {
             Id = 1002,
-            Type = InvoiceTypeEnum.CreditNode,
+            Type = InvoiceType.CreditNode,
             Amount = -1200,
-            Currency = InvoiceCurrencyEnum.NOK,
-            Status = InvoiceStatusEnum.Settled,
+            Currency = InvoiceCurrency.NOK,
+            Status = InvoiceStatus.Settled,
             IssuedDate = new DateOnly(2026, 1, 20),
             PaidDate = new DateOnly(2026, 1, 21),
             Url = "https://www.domeneshop.no/invoice?nr=1002"
@@ -115,20 +116,20 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
     {
         var path = request.RequestUri?.AbsolutePath ?? string.Empty;
 
-        if (_domainsPath.Match(path).Success && request.Method == HttpMethod.Get)
+        if (_domainsPath.IsMatch(path) && request.Method == HttpMethod.Get)
             return ListDomains(request.RequestUri?.Query);
 
         var domainMatch = _domainPath.Match(path);
         if (domainMatch.Success && request.Method == HttpMethod.Get)
         {
-            var domainId = int.Parse(domainMatch.Groups["domainId"].Value);
+            var domainId = int.Parse(domainMatch.Groups["domainId"].Value, CultureInfo.InvariantCulture);
             return GetDomain(domainId);
         }
 
         var forwardsMatch = _forwardsPath.Match(path);
         if (forwardsMatch.Success)
         {
-            var domainId = int.Parse(forwardsMatch.Groups["domainId"].Value);
+            var domainId = int.Parse(forwardsMatch.Groups["domainId"].Value, CultureInfo.InvariantCulture);
 
             if (request.Method == HttpMethod.Get)
                 return ListForwards(domainId);
@@ -140,7 +141,7 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
         var forwardMatch = _forwardPath.Match(path);
         if (forwardMatch.Success)
         {
-            var domainId = int.Parse(forwardMatch.Groups["domainId"].Value);
+            var domainId = int.Parse(forwardMatch.Groups["domainId"].Value, CultureInfo.InvariantCulture);
             var host = Uri.UnescapeDataString(forwardMatch.Groups["host"].Value);
 
             if (request.Method == HttpMethod.Get)
@@ -153,17 +154,17 @@ public sealed partial class FakeApiHttpMessageHandler : HttpMessageHandler
                 return DeleteForward(domainId, host);
         }
 
-        if (_invoicesPath.Match(path).Success && request.Method == HttpMethod.Get)
+        if (_invoicesPath.IsMatch(path) && request.Method == HttpMethod.Get)
             return ListInvoices(request.RequestUri?.Query);
 
         var invoiceMatch = _invoicePath.Match(path);
         if (invoiceMatch.Success && request.Method == HttpMethod.Get)
         {
-            var invoiceId = int.Parse(invoiceMatch.Groups["invoiceId"].Value);
+            var invoiceId = int.Parse(invoiceMatch.Groups["invoiceId"].Value, CultureInfo.InvariantCulture);
             return GetInvoice(invoiceId);
         }
 
-        if (_ddnsPath.Match(path).Success && request.Method == HttpMethod.Get)
+        if (_ddnsPath.IsMatch(path) && request.Method == HttpMethod.Get)
             return UpdateDdns(request.RequestUri?.Query);
 
         return new HttpResponseMessage(HttpStatusCode.NotFound);

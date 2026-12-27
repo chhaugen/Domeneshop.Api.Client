@@ -35,5 +35,5 @@ public sealed record class TlsaRecordModel : DnsRecordModel
     /// Gets the DNS record type.
     /// </summary>
     [JsonIgnore]
-    public override RecordTypeEnum Type => RecordTypeEnum.TLSA;
+    public override RecordType Type => RecordType.TLSA;
 }

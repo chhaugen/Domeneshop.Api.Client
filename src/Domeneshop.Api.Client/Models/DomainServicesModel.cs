@@ -17,5 +17,5 @@ public record DomainServicesModel(
     [property: JsonPropertyName("email")]
     bool? Email = null,
     [property: JsonPropertyName("webhotel")]
-    WebhotelEnum? Webhotel = null
+    Webhotel? Webhotel = null
     );

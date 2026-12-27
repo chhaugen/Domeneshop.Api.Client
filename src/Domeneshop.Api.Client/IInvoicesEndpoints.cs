@@ -15,7 +15,7 @@ public interface IInvoicesEndpoints
     /// <param name="status">Optional invoice status filter.</param>
     /// <param name="cancellationToken">A token to cancel the request.</param>
     [Get("/invoices")]
-    Task<IReadOnlyList<InvoiceModel>> ListInvoices(InvoiceStatusEnum? status = null, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<InvoiceModel>> ListInvoices(InvoiceStatus? status = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Finds an invoice by its invoice number.

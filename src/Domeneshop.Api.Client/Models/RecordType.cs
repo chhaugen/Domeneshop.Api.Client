@@ -5,8 +5,8 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// DNS record types.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<RecordTypeEnum>))]
-public enum RecordTypeEnum
+[JsonConverter(typeof(JsonStringEnumConverter<RecordType>))]
+public enum RecordType
 {
     /// <summary>An IPv4 address record.</summary>
     [JsonStringEnumMemberName("A")]

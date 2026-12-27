@@ -17,5 +17,5 @@ public sealed record class TxtRecordModel : DnsRecordModel
     /// Gets the DNS record type.
     /// </summary>
     [JsonIgnore]
-    public override RecordTypeEnum Type => RecordTypeEnum.TXT;
+    public override RecordType Type => RecordType.TXT;
 }

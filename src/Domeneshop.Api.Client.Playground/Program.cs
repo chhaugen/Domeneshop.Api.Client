@@ -12,7 +12,7 @@ using static System.Console;
 
 namespace Chhaugen.Domeneshop.Api.Client.Playground;
 
-internal class Program
+internal sealed class Program
 {
     static async Task Main(string[] args)
     {

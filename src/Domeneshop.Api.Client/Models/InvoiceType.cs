@@ -5,8 +5,8 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// Invoice types.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<InvoiceTypeEnum>))]
-public enum InvoiceTypeEnum
+[JsonConverter(typeof(JsonStringEnumConverter<InvoiceType>))]
+public enum InvoiceType
 {
     /// <summary>A standard invoice.</summary>
     [JsonStringEnumMemberName("invoice")]

@@ -23,5 +23,5 @@ public sealed record class MxRecordModel : DnsRecordModel
     /// Gets the DNS record type.
     /// </summary>
     [JsonIgnore]
-    public override RecordTypeEnum Type => RecordTypeEnum.MX;
+    public override RecordType Type => RecordType.MX;
 }

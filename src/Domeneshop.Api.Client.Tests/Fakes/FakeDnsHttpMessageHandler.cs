@@ -1,4 +1,5 @@
 using Chhaugen.Domeneshop.Api.Client.Models;
+using System.Globalization;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -26,7 +27,7 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
 
         if (collectionMatch.Success)
         {
-            var domainId = int.Parse(collectionMatch.Groups["domainId"].Value);
+            var domainId = int.Parse(collectionMatch.Groups["domainId"].Value, CultureInfo.InvariantCulture);
 
             if (request.Method == HttpMethod.Get)
                 return ListRecords(domainId, request.RequestUri?.Query);
@@ -39,8 +40,8 @@ internal sealed partial class FakeDnsHttpMessageHandler : HttpMessageHandler
 
         if (itemMatch.Success)
         {
-            var domainId = int.Parse(itemMatch.Groups["domainId"].Value);
-            var recordId = int.Parse(itemMatch.Groups["recordId"].Value);
+            var domainId = int.Parse(itemMatch.Groups["domainId"].Value, CultureInfo.InvariantCulture);
+            var recordId = int.Parse(itemMatch.Groups["recordId"].Value, CultureInfo.InvariantCulture);
 
             if (request.Method == HttpMethod.Get)
                 return GetRecord(domainId, recordId);

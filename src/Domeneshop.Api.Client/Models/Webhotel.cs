@@ -5,8 +5,8 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// Web-hosting service tiers.
 /// </summary>
-[JsonConverter(typeof(JsonStringEnumConverter<WebhotelEnum>))]
-public enum WebhotelEnum
+[JsonConverter(typeof(JsonStringEnumConverter<Webhotel>))]
+public enum Webhotel
 {
     /// <summary>No web-hosting service.</summary>
     [JsonStringEnumMemberName("none")]

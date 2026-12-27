@@ -16,6 +16,6 @@ public sealed class DomainsEndpointsTests : FakeApiTestBase
 
         var domain = await Api.FindDomainByIdAsync(1);
         await Assert.That(domain.Domain).IsEqualTo("example.com");
-        await Assert.That(domain.Status == StatusEnum.Active).IsTrue();
+        await Assert.That(domain.Status == Status.Active).IsTrue();
     }
 }

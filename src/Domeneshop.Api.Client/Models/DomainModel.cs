@@ -34,7 +34,7 @@ public record DomainModel(
     string? Registrant = null,
 
     [property: JsonPropertyName("status")]
-    StatusEnum? Status = null,
+    Status? Status = null,
 
     [property: JsonPropertyName("nameservers")]
     IReadOnlyList<string>? Nameservers = null,

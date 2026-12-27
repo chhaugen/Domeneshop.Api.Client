@@ -20,13 +20,13 @@ public record InvoiceModel(
     int Id = default,
 
     [property: JsonPropertyName("type")]
-    InvoiceTypeEnum Type = default,
+    InvoiceType Type = default,
 
     [property: JsonPropertyName("amount")]
     int Amount = default,
 
     [property: JsonPropertyName("currency")]
-    InvoiceCurrencyEnum Currency = default,
+    InvoiceCurrency Currency = default,
 
     [property: JsonPropertyName("due_date")]
     DateOnly? DueDate = null,
@@ -38,7 +38,7 @@ public record InvoiceModel(
     DateOnly? PaidDate = null,
 
     [property: JsonPropertyName("status")]
-    InvoiceStatusEnum Status = default,
+    InvoiceStatus Status = default,
 
     [property: JsonPropertyName("url")]
     [StringSyntax(StringSyntaxAttribute.Uri)]
