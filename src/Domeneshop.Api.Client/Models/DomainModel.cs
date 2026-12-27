@@ -22,7 +22,7 @@ public record DomainModel(
     string? Registrant = null,
 
     [property: JsonPropertyName("status")]
-    string? Status = null,
+    StatusEnum? Status = null,
 
     [property: JsonPropertyName("nameservers")]
     IReadOnlyList<string>? Nameservers = null,

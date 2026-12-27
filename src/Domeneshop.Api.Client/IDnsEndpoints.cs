@@ -20,10 +20,13 @@ public interface IDnsEndpoints
     Task<IReadOnlyList<RecordModel>> ListDnsRecordsAsync(int domainId, string? host = null, RecordTypeEnum? type = null, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Find DNS record by ID
+    /// Add DNS record and expose the full HTTP response, including the Location header.
     /// </summary>
+    /// <param name="domainId"></param>
+    /// <param name="record"></param>
+    /// <param name="cancellationToken"></param>
     [Post($"/domains/{{{nameof(domainId)}}}/dns")]
-    Task<AddDnsRecordResponseModel> AddDnsRecordAsync(int domainId, RecordModel record, CancellationToken cancellationToken = default);
+    Task<ApiResponse<AddDnsRecordResponseModel>> AddDnsRecordAsync(int domainId, RecordModel record, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Update DNS record by ID

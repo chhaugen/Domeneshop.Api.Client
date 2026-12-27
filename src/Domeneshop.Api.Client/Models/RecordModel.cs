@@ -35,7 +35,7 @@ public record RecordModel(
     string? Host = null,
 
     [property: JsonPropertyName("ttl")]
-    short TimeToLiveSeconds = 3600,
+    int TimeToLiveSeconds = 3600,
 
     [property: JsonPropertyName("type")]
     RecordTypeEnum Type = default,

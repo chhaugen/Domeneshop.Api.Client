@@ -83,9 +83,13 @@ internal class Program
             };
             WriteJson(newRecord);
 
-            var newRecordResponse = await domeneshopApi.AddDnsRecordAsync(domain.Id, newRecord);
+            using var addRecordResponse = await domeneshopApi.AddDnsRecordAsync(domain.Id, newRecord);
+            await addRecordResponse.EnsureSuccessStatusCodeAsync();
+            var newRecordResponse = addRecordResponse.Content
+                ?? throw new InvalidOperationException("The DNS creation response did not contain a body.");
             recordId = newRecordResponse.Id;
             WriteJson(newRecordResponse);
+            WriteLine($"Location: {addRecordResponse.Headers?.Location}");
         }
 
         var record = await domeneshopApi.FindDnsRecordByIdAsync(domain.Id, recordId);
