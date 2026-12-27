@@ -1,0 +1,33 @@
+using System.Text.Json.Serialization;
+
+namespace Chhaugen.Domeneshop.Api.Client.Models;
+
+/// <summary>
+/// A certification authority authorization DNS record.
+/// </summary>
+public sealed record class CaaDnsRecordModel : DnsRecordModel
+{
+    /// <summary>
+    /// The CAA flags.
+    /// </summary>
+    [JsonPropertyName("flags")]
+    public int? Flags { get; init; }
+
+    /// <summary>
+    /// The CAA property tag.
+    /// </summary>
+    [JsonPropertyName("tag")]
+    public string? Tag { get; init; }
+
+    /// <summary>
+    /// The CAA property value.
+    /// </summary>
+    [JsonPropertyName("data")]
+    public string? Data { get; init; }
+
+    /// <summary>
+    /// Gets the DNS record type.
+    /// </summary>
+    [JsonIgnore]
+    public override RecordType Type => RecordType.CAA;
+}

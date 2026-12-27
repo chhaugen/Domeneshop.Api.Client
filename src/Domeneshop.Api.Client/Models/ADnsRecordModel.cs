@@ -3,12 +3,12 @@ using System.Text.Json.Serialization;
 namespace Chhaugen.Domeneshop.Api.Client.Models;
 
 /// <summary>
-/// An IPv6 DNS record.
+/// An IPv4 DNS record.
 /// </summary>
-public sealed record class AaaaRecordModel : DnsRecordModel
+public sealed record class ADnsRecordModel : DnsRecordModel
 {
     /// <summary>
-    /// The IPv6 address.
+    /// The IPv4 address.
     /// </summary>
     [JsonPropertyName("data")]
     public string? Data { get; init; }
@@ -17,5 +17,5 @@ public sealed record class AaaaRecordModel : DnsRecordModel
     /// Gets the DNS record type.
     /// </summary>
     [JsonIgnore]
-    public override RecordType Type => RecordType.AAAA;
+    public override RecordType Type => RecordType.A;
 }

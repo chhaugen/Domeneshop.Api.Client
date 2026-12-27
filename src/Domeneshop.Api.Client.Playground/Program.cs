@@ -74,7 +74,7 @@ internal sealed class Program
         
         if (recordId == default)
         {
-            var newRecord = new ARecordModel
+            var newRecord = new ADnsRecordModel
             {
                 Host = host,
                 TimeToLiveSeconds = 60,
@@ -93,7 +93,7 @@ internal sealed class Program
 
         var record = await domeneshopApi.FindDnsRecordByIdAsync(domain.Id, recordId);
 
-        if (record is not ARecordModel aRecord)
+        if (record is not ADnsRecordModel aRecord)
             throw new InvalidOperationException("Expected the DNS record to be an A record.");
 
         var updatedRecord = aRecord with { Data = "127.0.0.2" };

@@ -36,4 +36,28 @@ public enum RecordType
     [JsonStringEnumMemberName("TXT")]
     TXT,
 
+    /// <summary>An alias record.</summary>
+    [JsonStringEnumMemberName("ANAME")]
+    ANAME,
+
+    /// <summary>A certification authority authorization record.</summary>
+    [JsonStringEnumMemberName("CAA")]
+    CAA,
+
+    /// <summary>A DNS Security Algorithm record.</summary>
+    [JsonStringEnumMemberName("DS")]
+    DS,
+
+    /// <summary>An HTTPS service binding record.</summary>
+    [JsonStringEnumMemberName("HTTPS")]
+    HTTPS,
+
+    /// <summary>A name server record.</summary>
+    [JsonStringEnumMemberName("NS")]
+    NS,
+
+    /// <summary>A service binding record.</summary>
+    [JsonStringEnumMemberName("SVCB")]
+    SVCB,
+
 }

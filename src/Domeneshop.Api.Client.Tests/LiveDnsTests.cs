@@ -70,7 +70,7 @@ public sealed class LiveDnsTests : IDisposable
     [Category("LiveApi")]
     public async Task DnsRecordCanBeCreatedAndFound()
     {
-        var record = new ARecordModel
+        var record = new ADnsRecordModel
         {
             Host = _host!,
             TimeToLiveSeconds = 60,

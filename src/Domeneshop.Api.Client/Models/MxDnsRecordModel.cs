@@ -5,7 +5,7 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// A mail exchange DNS record.
 /// </summary>
-public sealed record class MxRecordModel : DnsRecordModel
+public sealed record class MxDnsRecordModel : DnsRecordModel
 {
     /// <summary>
     /// The mail server host name.

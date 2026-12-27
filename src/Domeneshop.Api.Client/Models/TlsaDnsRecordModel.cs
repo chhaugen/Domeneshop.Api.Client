@@ -5,7 +5,7 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// A TLSA certificate association DNS record.
 /// </summary>
-public sealed record class TlsaRecordModel : DnsRecordModel
+public sealed record class TlsaDnsRecordModel : DnsRecordModel
 {
     /// <summary>
     /// The certificate association data.

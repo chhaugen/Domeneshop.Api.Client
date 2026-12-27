@@ -5,7 +5,7 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// A service locator DNS record.
 /// </summary>
-public sealed record class SrvRecordModel : DnsRecordModel
+public sealed record class SrvDnsRecordModel : DnsRecordModel
 {
     /// <summary>
     /// The service host name.

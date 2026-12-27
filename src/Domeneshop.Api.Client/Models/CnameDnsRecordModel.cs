@@ -5,7 +5,7 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 /// <summary>
 /// A canonical name DNS record.
 /// </summary>
-public sealed record class CnameRecordModel : DnsRecordModel
+public sealed record class CnameDnsRecordModel : DnsRecordModel
 {
     /// <summary>
     /// The canonical name target.

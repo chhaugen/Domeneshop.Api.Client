@@ -77,7 +77,7 @@ Passing `DomeneshopJsonSerializerContext.Default` configures Refit's source-gene
 Use the derived record type appropriate for the DNS variant:
 
 ```csharp
-var newRecord = new ARecordModel
+var newRecord = new ADnsRecordModel
 {
     Host = "www",
     TimeToLiveSeconds = 60,
@@ -90,7 +90,7 @@ await response.EnsureSuccessStatusCodeAsync();
 var recordId = response.Content?.Id
     ?? throw new InvalidOperationException("The response did not contain a body.");
 
-if (await api.FindDnsRecordByIdAsync(domain.Id, recordId) is ARecordModel record)
+if (await api.FindDnsRecordByIdAsync(domain.Id, recordId) is ADnsRecordModel record)
 {
     await api.UpdateDnsRecordByIdAsync(
         domain.Id,
@@ -105,13 +105,19 @@ if (await api.FindDnsRecordByIdAsync(domain.Id, recordId) is ARecordModel record
 
 `DnsRecordModel` is a C# 15 closed base record. Its sealed variants are:
 
-- `ARecordModel`
-- `AaaaRecordModel`
-- `CnameRecordModel`
-- `MxRecordModel`
-- `SrvRecordModel`
-- `TlsaRecordModel`
-- `TxtRecordModel`
+- `ADnsRecordModel`
+- `AaaaDnsRecordModel`
+- `AnameDnsRecordModel`
+- `CaaDnsRecordModel`
+- `CnameDnsRecordModel`
+- `DsDnsRecordModel`
+- `HttpsDnsRecordModel`
+- `MxDnsRecordModel`
+- `NsDnsRecordModel`
+- `SrvDnsRecordModel`
+- `SvcbDnsRecordModel`
+- `TlsaDnsRecordModel`
+- `TxtDnsRecordModel`
 
 Use pattern matching when a record's variant-specific properties are needed. The JSON `type` field is handled by the serializer's polymorphic configuration.
 
