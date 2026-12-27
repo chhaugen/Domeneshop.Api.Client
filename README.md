@@ -145,6 +145,8 @@ The Playground is a manual smoke test, not the automated test harness. It exerci
 
 Each run uses unique DNS and forward host names. Forward test hosts are generated without hyphens to work around an observed Domeneshop forward-item route issue; the client does not reject hyphenated hosts. The Playground does not modify pre-existing records, and cleanup runs after both successful and failed runs. A successful run verifies that no test resources remain. Use a dedicated test account and domain.
 
+**Note on hyphenated forward hosts:** The official [python-domeneshop](https://github.com/domeneshop/python-domeneshop) and [domeneshop.js](https://github.com/domeneshop/domeneshop.js) clients pass the host directly in `/domains/{domainId}/forwards/{host}`; they do not specially filter, encode, or work around hyphens. If the API returns `404` for a hyphenated forward-item route, those clients surface the error too. The Playground's hyphen-free hosts are only a workaround, not a client-side restriction. Removing the hyphen only for lookup was also observed to return `404`, so it does not resolve the issue.
+
 From the repository root, pass the token, secret, and optionally the domain ID:
 
 ```powershell
