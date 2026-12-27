@@ -27,7 +27,7 @@ internal class Program
         {
             var assembly = Assembly.GetEntryAssembly(); // or typeof(Program).Assembly
             var attribute = assembly?.GetCustomAttribute<UserSecretsIdAttribute>();
-            var secretsFilePath = PathHelper.GetSecretsPathFromSecretsId(attribute?.UserSecretsId);
+            var secretsFilePath = PathHelper.GetSecretsPathFromSecretsId(attribute?.UserSecretsId!); // The Id does exist
 
             await using var secretsFile = File.OpenRead(secretsFilePath);
             var jsonNode = await JsonNode.ParseAsync(secretsFile)
