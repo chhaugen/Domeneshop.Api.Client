@@ -50,7 +50,7 @@ internal class Program
             }
         };
 
-        var domeneshopApi = RestService.ForGenerated<IDomeneshopEndpoints>(httpClient, DomeneshopRefitSettings.Default);
+        var domeneshopApi = RestService.ForGenerated<IDomeneshopEndpoints>(httpClient, DomeneshopJsonSerializerContext.Default);
 
         // Domains
         var domains = await domeneshopApi.ListDomainsAsync();

@@ -17,7 +17,7 @@ public abstract class FakeApiTestBase : IDisposable
 
         Api = RestService.ForGenerated<IDomeneshopEndpoints>(
             _httpClient,
-            DomeneshopRefitSettings.Default);
+            DomeneshopJsonSerializerContext.Default);
     }
 
     protected IDomeneshopEndpoints Api { get; }

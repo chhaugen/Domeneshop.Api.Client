@@ -63,14 +63,14 @@ httpClient.DefaultRequestHeaders.Authorization =
 
 var api = RestService.ForGenerated<IDomeneshopEndpoints>(
     httpClient,
-    DomeneshopRefitSettings.Default);
+    DomeneshopJsonSerializerContext.Default);
 
 var domains = await api.ListDomainsAsync();
 var domain = await api.FindDomainByIdAsync(domains[0].Id);
 var records = await api.ListDnsRecordsAsync(domain.Id);
 ```
 
-`DomeneshopRefitSettings.Default` configures the source-generated JSON serializer context.
+Passing `DomeneshopJsonSerializerContext.Default` configures Refit's source-generated JSON serialization, including web defaults and out-of-order metadata handling.
 
 ### Create and update a DNS record
 

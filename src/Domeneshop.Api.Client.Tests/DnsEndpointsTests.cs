@@ -19,7 +19,7 @@ public sealed class DnsEndpointsTests : IDisposable
 
         _api = RestService.ForGenerated<IDomeneshopEndpoints>(
             _httpClient,
-            DomeneshopRefitSettings.Default);
+            DomeneshopJsonSerializerContext.Default);
     }
 
     [Test]

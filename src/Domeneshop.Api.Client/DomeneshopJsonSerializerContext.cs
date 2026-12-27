@@ -1,9 +1,10 @@
 ﻿using Chhaugen.Domeneshop.Api.Client.Models;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace Chhaugen.Domeneshop.Api.Client;
 
-[JsonSourceGenerationOptions(AllowOutOfOrderMetadataProperties = true)]
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web, AllowOutOfOrderMetadataProperties = true)]
 [JsonSerializable(typeof(AddDnsRecordResponseModel))]
 [JsonSerializable(typeof(DomainModel))]
 [JsonSerializable(typeof(IReadOnlyList<DomainModel>))]
