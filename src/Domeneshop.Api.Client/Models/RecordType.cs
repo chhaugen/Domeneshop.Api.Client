@@ -60,8 +60,4 @@ public enum RecordType
     [JsonStringEnumMemberName("SVCB")]
     SVCB,
 
-    /// <summary>An SSH public key fingerprint record.</summary>
-    [JsonStringEnumMemberName("SSHFP")]
-    SSHFP,
-
 }

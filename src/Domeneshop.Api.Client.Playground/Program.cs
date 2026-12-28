@@ -437,14 +437,6 @@ internal sealed class Program
                 Weight = 30,
                 Port = 443
             },
-            new SshfpDnsRecordModel
-            {
-                Host = Host(RecordType.SSHFP),
-                TimeToLiveSeconds = 60,
-                Algorithm = 1,
-                HashType = 2,
-                Data = "7FF8B87BB269715FEF08A0F4F0033D7A2F3B680470A30E878CEB2D3E244AF3EA"
-            },
             new TlsaDnsRecordModel
             {
                 Host = Host(RecordType.TLSA),
@@ -501,11 +493,6 @@ internal sealed class Program
                 actualSrv.Priority == expectedSrv.Priority &&
                 actualSrv.Weight == expectedSrv.Weight &&
                 actualSrv.Port == expectedSrv.Port,
-            SshfpDnsRecordModel expectedSshfp =>
-                actual is SshfpDnsRecordModel actualSshfp &&
-                actualSshfp.Algorithm == expectedSshfp.Algorithm &&
-                actualSshfp.HashType == expectedSshfp.HashType &&
-                string.Equals(actualSshfp.Data, expectedSshfp.Data, StringComparison.OrdinalIgnoreCase),
             TlsaDnsRecordModel expectedTlsa =>
                 actual is TlsaDnsRecordModel actualTlsa &&
                 string.Equals(actualTlsa.Data, expectedTlsa.Data, StringComparison.OrdinalIgnoreCase) &&

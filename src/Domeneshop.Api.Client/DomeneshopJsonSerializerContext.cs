@@ -31,7 +31,6 @@ namespace Chhaugen.Domeneshop.Api.Client;
 [JsonSerializable(typeof(NsDnsRecordModel))]
 [JsonSerializable(typeof(SrvDnsRecordModel))]
 [JsonSerializable(typeof(SvcbDnsRecordModel))]
-[JsonSerializable(typeof(SshfpDnsRecordModel))]
 [JsonSerializable(typeof(TlsaDnsRecordModel))]
 [JsonSerializable(typeof(TxtDnsRecordModel))]
 [JsonSerializable(typeof(IReadOnlyList<DnsRecordModel>))]
