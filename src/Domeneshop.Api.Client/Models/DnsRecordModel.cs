@@ -17,6 +17,7 @@ namespace Chhaugen.Domeneshop.Api.Client.Models;
 [JsonDerivedType(typeof(NsDnsRecordModel), nameof(RecordType.NS))]
 [JsonDerivedType(typeof(SrvDnsRecordModel), nameof(RecordType.SRV))]
 [JsonDerivedType(typeof(SvcbDnsRecordModel), nameof(RecordType.SVCB))]
+[JsonDerivedType(typeof(SshfpDnsRecordModel), nameof(RecordType.SSHFP))]
 [JsonDerivedType(typeof(TlsaDnsRecordModel), nameof(RecordType.TLSA))]
 [JsonDerivedType(typeof(TxtDnsRecordModel), nameof(RecordType.TXT))]
 public closed record class DnsRecordModel

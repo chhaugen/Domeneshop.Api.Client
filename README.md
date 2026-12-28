@@ -114,6 +114,7 @@ if (await api.FindDnsRecordByIdAsync(domain.Id, recordId) is ADnsRecordModel rec
 - `HttpsDnsRecordModel`
 - `MxDnsRecordModel`
 - `NsDnsRecordModel`
+- `SshfpDnsRecordModel`
 - `SrvDnsRecordModel`
 - `SvcbDnsRecordModel`
 - `TlsaDnsRecordModel`
@@ -138,7 +139,7 @@ All endpoints are exposed through `IDomeneshopEndpoints`.
 The Playground is a manual smoke test, not the automated test harness. It exercises all endpoint groups:
 
 - Domain list, filter, and lookup operations.
-- DNS list and response deserialization for all 13 record types. CRUD operations for writable types use unique hosts (ANAME uses the root host when safe and ID-based list verification); HTTPS and SVCB are read-only and are only inspected. Record types rejected by the API are reported and skipped, and cleanup still removes any partially created records.
+- DNS list and response deserialization for all 14 record types. CRUD operations for writable types use unique hosts (ANAME uses the root host when safe and ID-based list verification); HTTPS and SVCB are read-only and are only inspected. Record types rejected by the API are reported and skipped, and cleanup still removes any partially created records.
 - HTTP forward list, create, lookup, update, and delete operations.
 - Dynamic DNS create/update operations, with the resulting DNS record cleaned up.
 - Invoice list, status filters, and lookup operations when invoices are available.
@@ -146,6 +147,8 @@ The Playground is a manual smoke test, not the automated test harness. It exerci
 Each run uses unique DNS and forward host names. Forward test hosts are generated without hyphens to work around an observed Domeneshop forward-item route issue; the client does not reject hyphenated hosts. The Playground does not modify pre-existing records, and cleanup runs after both successful and failed runs. A successful run verifies that no test resources remain. Use a dedicated test account and domain.
 
 HTTPS and SVCB records are read-only through the public API. The Playground never attempts to create, update, or delete them; it only includes any returned HTTPS or SVCB records in its read output.
+
+SSHFP support was added from the undocumented surface used by [trygvelo/DomeneshopClient](https://github.com/trygvelo/DomeneshopClient). SSHFP is omitted from the supplied OpenAPI schema, so its live write behavior should be verified on a dedicated test domain.
 
 ANAME is only supported at the root level by the live API. The Playground attempts an ANAME CRUD test at `@` only when no conflicting root DNS records or forwards exist; otherwise it skips ANAME without modifying existing resources. Its list verification uses the unfiltered DNS list and selects the test record by ID because the API does not support ANAME's root host/type filters.
 

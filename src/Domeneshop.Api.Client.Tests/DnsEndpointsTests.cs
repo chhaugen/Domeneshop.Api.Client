@@ -150,6 +150,23 @@ public sealed class DnsEndpointsTests : IDisposable
     }
 
     [Test]
+    public async Task SshfpRecordJsonDeserializesUndocumentedType()
+    {
+        const string json = """{"algorithm":"1","data":"7ff8b87b","hash_type":"2","host":"ssh","id":42,"ttl":3600,"type":"SSHFP"}""";
+
+        var record = JsonSerializer.Deserialize(
+            json,
+            typeof(DnsRecordModel),
+            DomeneshopJsonSerializerContext.Default) as SshfpDnsRecordModel
+            ?? throw new InvalidOperationException("Expected an SSHFP DNS record.");
+
+        await Assert.That(record.Algorithm).IsEqualTo(1);
+        await Assert.That(record.HashType).IsEqualTo(2);
+        await Assert.That(record.Data).IsEqualTo("7ff8b87b");
+        await Assert.That(record.Type).IsEqualTo(RecordType.SSHFP);
+    }
+
+    [Test]
     public async Task CaaRecordJsonUsesApiStringValues()
     {
         var record = new CaaDnsRecordModel
@@ -181,7 +198,8 @@ public sealed class DnsEndpointsTests : IDisposable
             (new TlsaDnsRecordModel { Usage = 3, Selector = 1, Dtype = 1 }, ["usage", "selector", "dtype"]),
             (new DsDnsRecordModel { Tag = 9986, Alg = 8, Digest = 2 }, ["tag", "alg", "digest"]),
             (new HttpsDnsRecordModel { Priority = 1 }, ["priority"]),
-            (new SvcbDnsRecordModel { Priority = 1 }, ["priority"])
+            (new SvcbDnsRecordModel { Priority = 1 }, ["priority"]),
+            (new SshfpDnsRecordModel { Algorithm = 1, HashType = 2 }, ["algorithm", "hash_type"])
         ];
 
         foreach (var (record, properties) in records)
@@ -233,6 +251,13 @@ public sealed class DnsEndpointsTests : IDisposable
                 Priority = 20,
                 Weight = 30,
                 Port = 443
+            },
+            new SshfpDnsRecordModel
+            {
+                Host = "hierarchy-sshfp",
+                Algorithm = 1,
+                HashType = 2,
+                Data = "7FF8B87B"
             },
             new TlsaDnsRecordModel
             {
