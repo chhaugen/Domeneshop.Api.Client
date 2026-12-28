@@ -48,7 +48,7 @@ public enum RecordType
     [JsonStringEnumMemberName("DS")]
     DS,
 
-    /// <summary>An HTTPS service binding record.</summary>
+    /// <summary>An HTTPS service binding record returned by the API (read-only).</summary>
     [JsonStringEnumMemberName("HTTPS")]
     HTTPS,
 
@@ -56,7 +56,7 @@ public enum RecordType
     [JsonStringEnumMemberName("NS")]
     NS,
 
-    /// <summary>A service binding record.</summary>
+    /// <summary>A service binding record returned by the API (read-only).</summary>
     [JsonStringEnumMemberName("SVCB")]
     SVCB,
 

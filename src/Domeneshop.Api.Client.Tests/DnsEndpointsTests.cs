@@ -122,6 +122,7 @@ public sealed class DnsEndpointsTests : IDisposable
         await Assert.That(ds.Alg.GetValueOrDefault()).IsEqualTo(8);
         await Assert.That(ds.Digest.GetValueOrDefault()).IsEqualTo(2);
 
+        // HTTPS is read-only through the public API; this verifies response deserialization only.
         var https = records[2] as HttpsDnsRecordModel
             ?? throw new InvalidOperationException("Expected an HTTPS DNS record.");
         await Assert.That(https.Validated.GetValueOrDefault()).IsEqualTo(-395);
@@ -131,6 +132,7 @@ public sealed class DnsEndpointsTests : IDisposable
             ?? throw new InvalidOperationException("Expected an NS DNS record.");
         await Assert.That(ns.Data).IsEqualTo("ns1.example.com.");
 
+        // SVCB is also read-only; this verifies response deserialization only.
         var svcb = records[4] as SvcbDnsRecordModel
             ?? throw new InvalidOperationException("Expected a SVCB DNS record.");
         await Assert.That(svcb.Validated.GetValueOrDefault()).IsEqualTo(-395);
@@ -199,7 +201,7 @@ public sealed class DnsEndpointsTests : IDisposable
     }
 
     [Test]
-    public async Task DnsRecordHierarchyRoundTripsAllTypes()
+    public async Task WritableDnsRecordHierarchyRoundTrips()
     {
         DnsRecordModel[] records =
         [
@@ -222,13 +224,6 @@ public sealed class DnsEndpointsTests : IDisposable
                 Digest = 2,
                 Data = "8d61a24555b582725e925161677b74d76a164ee760d507f49308f3187068cb3c"
             },
-            new HttpsDnsRecordModel
-            {
-                Host = "hierarchy-https",
-                Priority = 1,
-                Data = ". alpn=\"h3,h2\"",
-                Validated = -395
-            },
             new MxDnsRecordModel { Host = "hierarchy-mx", Data = "mx.example.com", Priority = 10 },
             new NsDnsRecordModel { Host = "hierarchy-ns", Data = "ns1.example.com" },
             new SrvDnsRecordModel
@@ -238,13 +233,6 @@ public sealed class DnsEndpointsTests : IDisposable
                 Priority = 20,
                 Weight = 30,
                 Port = 443
-            },
-            new SvcbDnsRecordModel
-            {
-                Host = "_hierarchy-svcb",
-                Priority = 1,
-                Data = "svc.example.com alpn=\"h2\"",
-                Validated = -395
             },
             new TlsaDnsRecordModel
             {

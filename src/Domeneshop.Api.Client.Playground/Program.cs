@@ -1,6 +1,7 @@
 using Chhaugen.Domeneshop.Api.Client.Models;
 using Microsoft.Extensions.Configuration;
 using Refit;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
 using System.Text;
@@ -203,23 +204,68 @@ internal sealed class Program
         int domainId,
         SmokeTestState state)
     {
-        var existing = await api.ListDnsRecordsAsync(domainId, host: state.DnsHost);
-        Require(existing.Count == 0, $"The test DNS host {state.DnsHost} already exists.");
+        var records = CreateWritableDnsRecords(state);
+        var testHosts = records
+            .Where(record => record.Type != RecordType.ANAME)
+            .Select(record => record.Host!)
+            .ToArray();
+        var existing = await api.ListDnsRecordsAsync(domainId);
+        Require(
+            existing.All(record => !IsTrackedHost(record.Host, testHosts)),
+            "One or more test DNS hosts already exist.");
 
-        // Add the host before creating it so a partially completed request is still cleaned up.
-        state.DnsHostsToCleanup.Add(state.DnsHost);
+        var readOnlyRecords = existing
+            .Where(record => record is HttpsDnsRecordModel or SvcbDnsRecordModel)
+            .ToArray();
+        WriteJson((IReadOnlyList<DnsRecordModel>)readOnlyRecords);
+        WriteLine("DNS HTTPS and SVCB are read-only; only list/read operations are exercised.");
 
-        var newRecord = new ADnsRecordModel
+        foreach (var newRecord in records)
         {
-            Host = state.DnsHost,
-            TimeToLiveSeconds = 60,
-            Data = "192.0.2.1"
-        };
+            if (newRecord is AnameDnsRecordModel anameRecord)
+            {
+                await TestAnameAsync(api, domainId, anameRecord, state);
+                continue;
+            }
+
+            var host = newRecord.Host!;
+            // Track each host before creation so a partially completed request is cleaned up.
+            state.DnsHostsToCleanup.Add(host);
+
+            if (await TestDnsRecordAsync(api, domainId, newRecord))
+            {
+                state.DnsHostsToCleanup.Remove(host);
+                WriteLine($"DNS {newRecord.Type} CRUD operations passed.");
+            }
+            else
+            {
+                WriteLine($"DNS {newRecord.Type} CRUD operations skipped because the API rejected creation.");
+            }
+        }
+
+        WriteLine("DNS CRUD operations completed; skipped operations are reported above.");
+    }
+
+    private static async Task<bool> TestDnsRecordAsync(
+        IDomeneshopEndpoints api,
+        int domainId,
+        DnsRecordModel newRecord)
+    {
         WriteJson<DnsRecordModel>(newRecord);
 
         int recordId;
         using (var response = await api.AddDnsRecordAsync(domainId, newRecord))
         {
+            if (response.StatusCode is HttpStatusCode.BadRequest or HttpStatusCode.UnprocessableEntity)
+            {
+                if (response.HasResponseError(out var error))
+                {
+                    WriteLine(error.Content);
+                }
+                WriteLine($"DNS {newRecord.Type} creation returned {(int)response.StatusCode}; skipping this type.");
+                return false;
+            }
+
             await response.EnsureSuccessStatusCodeAsync();
             var content = response.Content
                 ?? throw new InvalidOperationException("The DNS creation response did not contain a body.");
@@ -231,42 +277,234 @@ internal sealed class Program
         }
 
         var found = await api.FindDnsRecordByIdAsync(domainId, recordId);
-        if (found is not ADnsRecordModel aRecord)
-        {
-            throw new InvalidOperationException("The created DNS record was not an A record.");
-        }
-
+        WriteJson<DnsRecordModel>(found);
         Require(
-            aRecord.Host == state.DnsHost && aRecord.Data == "192.0.2.1",
+            found.Id == recordId && found.Type == newRecord.Type && IsHost(found.Host, newRecord.Host!),
             "The created DNS record had unexpected values.");
+        RequireRecordPayload(found, newRecord, "created");
 
-        var filtered = await api.ListDnsRecordsAsync(
-            domainId,
-            host: state.DnsHost,
-            type: RecordType.A);
+        var filtered = await ListCreatedDnsRecordAsync(api, domainId, newRecord, recordId);
         Require(
             filtered.Count == 1 && filtered[0].Id == recordId,
-            "The DNS list filters did not return the created record.");
+            $"The DNS list filters did not return the created {newRecord.Type} record.");
 
-        await api.UpdateDnsRecordByIdAsync(
-            domainId,
-            recordId,
-            aRecord with { Data = "192.0.2.2", TimeToLiveSeconds = 120 });
+        // Use the original payload with the assigned ID so server-generated fields,
+        // such as Validated, are not sent back during an update.
+        var updateRecord = newRecord with { Id = recordId, TimeToLiveSeconds = 120 };
+        await api.UpdateDnsRecordByIdAsync(domainId, recordId, updateRecord);
 
         var updated = await api.FindDnsRecordByIdAsync(domainId, recordId);
-        if (updated is not ADnsRecordModel updatedARecord)
-        {
-            throw new InvalidOperationException("The updated DNS record was not an A record.");
-        }
-
+        WriteJson<DnsRecordModel>(updated);
         Require(
-            updatedARecord.Data == "192.0.2.2" && updatedARecord.TimeToLiveSeconds == 120,
+            updated.Id == recordId &&
+            updated.Type == newRecord.Type &&
+            IsHost(updated.Host, newRecord.Host!) &&
+            updated.TimeToLiveSeconds == 120,
             "The DNS update did not preserve the expected values.");
+        RequireRecordPayload(updated, updateRecord, "updated");
 
         await api.DeleteDnsRecordByIdAsync(domainId, recordId);
-        var remaining = await api.ListDnsRecordsAsync(domainId, host: state.DnsHost);
-        Require(remaining.Count == 0, "The DNS record was not deleted.");
-        WriteLine("DNS CRUD operations passed.");
+        var remaining = await ListCreatedDnsRecordAsync(api, domainId, newRecord, recordId);
+        Require(
+            remaining.All(record => record.Id != recordId),
+            $"The {newRecord.Type} DNS record was not deleted.");
+        return true;
+    }
+
+    private static async Task<IReadOnlyList<DnsRecordModel>> ListCreatedDnsRecordAsync(
+        IDomeneshopEndpoints api,
+        int domainId,
+        DnsRecordModel record,
+        int recordId)
+    {
+        if (record.Type == RecordType.ANAME)
+        {
+            // The API does not support ANAME's root host/type filters. Select the
+            // created record by ID from the unfiltered list instead.
+            return (await api.ListDnsRecordsAsync(domainId))
+                .Where(candidate => candidate.Id == recordId)
+                .ToArray();
+        }
+
+        return await api.ListDnsRecordsAsync(
+            domainId,
+            host: record.Host,
+            type: record.Type);
+    }
+
+    private static async Task TestAnameAsync(
+        IDomeneshopEndpoints api,
+        int domainId,
+        AnameDnsRecordModel newRecord,
+        SmokeTestState state)
+    {
+        var rootRecords = (await api.ListDnsRecordsAsync(domainId))
+            .Where(record => IsHost(record.Host, "@"))
+            .ToArray();
+        if (rootRecords.Any(record =>
+            record.Type is RecordType.A or RecordType.AAAA or RecordType.CNAME or RecordType.ANAME))
+        {
+            WriteLine("DNS ANAME CRUD operations skipped because the root level already has a conflicting DNS record.");
+            return;
+        }
+
+        var forwards = await api.ListForwardsAsync(domainId);
+        if (forwards.Any(forward => IsHost(forward.Host, "@")))
+        {
+            WriteLine("DNS ANAME CRUD operations skipped because the root level already has an HTTP forward.");
+            return;
+        }
+
+        // The target is unique, so cleanup never deletes an unrelated root ANAME record.
+        state.AnameDataToCleanup = newRecord.Data!;
+        if (await TestDnsRecordAsync(api, domainId, newRecord))
+        {
+            state.AnameDataToCleanup = null;
+            WriteLine("DNS ANAME CRUD operations passed.");
+        }
+        else
+        {
+            WriteLine("DNS ANAME CRUD operations skipped because the API rejected creation.");
+        }
+    }
+
+    private static DnsRecordModel[] CreateWritableDnsRecords(SmokeTestState state)
+    {
+        string Host(RecordType type) => $"{state.DnsHost}-{type.ToString().ToLowerInvariant()}";
+
+        return
+        [
+            new ADnsRecordModel
+            {
+                Host = Host(RecordType.A),
+                TimeToLiveSeconds = 60,
+                Data = "192.0.2.1"
+            },
+            new AaaaDnsRecordModel
+            {
+                Host = Host(RecordType.AAAA),
+                TimeToLiveSeconds = 60,
+                Data = "2001:db8::1"
+            },
+            new AnameDnsRecordModel
+            {
+                Host = "@",
+                TimeToLiveSeconds = 60,
+                Data = $"{state.DnsHost}.example.com."
+            },
+            new CaaDnsRecordModel
+            {
+                Host = Host(RecordType.CAA),
+                TimeToLiveSeconds = 60,
+                Flags = 128,
+                Tag = 1,
+                Data = "letsencrypt.org"
+            },
+            new CnameDnsRecordModel
+            {
+                Host = Host(RecordType.CNAME),
+                TimeToLiveSeconds = 60,
+                Data = "target.example.com."
+            },
+            new DsDnsRecordModel
+            {
+                Host = Host(RecordType.DS),
+                TimeToLiveSeconds = 60,
+                Tag = 9986,
+                Alg = 8,
+                Digest = 2,
+                Data = "8d61a24555b582725e925161677b74d76a164ee760d507f49308f3187068cb3c"
+            },
+            new MxDnsRecordModel
+            {
+                Host = Host(RecordType.MX),
+                TimeToLiveSeconds = 60,
+                Data = "mx.example.com.",
+                Priority = 10
+            },
+            new NsDnsRecordModel
+            {
+                Host = Host(RecordType.NS),
+                TimeToLiveSeconds = 60,
+                Data = "ns1.example.com."
+            },
+            new SrvDnsRecordModel
+            {
+                Host = Host(RecordType.SRV),
+                TimeToLiveSeconds = 60,
+                Data = "srv.example.com.",
+                Priority = 20,
+                Weight = 30,
+                Port = 443
+            },
+            new TlsaDnsRecordModel
+            {
+                Host = Host(RecordType.TLSA),
+                TimeToLiveSeconds = 60,
+                Usage = 3,
+                Selector = 1,
+                Dtype = 1,
+                Data = "7FF8B87BB269715FEF08A0F4F0033D7A2F3B680470A30E878CEB2D3E244AF3EA"
+            },
+            new TxtDnsRecordModel
+            {
+                Host = Host(RecordType.TXT),
+                TimeToLiveSeconds = 60,
+                Data = "playground test"
+            }
+        ];
+    }
+
+    private static void RequireRecordPayload(
+        DnsRecordModel actual,
+        DnsRecordModel expected,
+        string stage)
+    {
+        var valid = expected switch
+        {
+            ADnsRecordModel expectedA =>
+                actual is ADnsRecordModel actualA && actualA.Data == expectedA.Data,
+            AaaaDnsRecordModel expectedAaaa =>
+                actual is AaaaDnsRecordModel actualAaaa && actualAaaa.Data == expectedAaaa.Data,
+            AnameDnsRecordModel expectedAname =>
+                actual is AnameDnsRecordModel actualAname && IsHost(actualAname.Data, expectedAname.Data!),
+            CaaDnsRecordModel expectedCaa =>
+                actual is CaaDnsRecordModel actualCaa &&
+                actualCaa.Flags == expectedCaa.Flags &&
+                actualCaa.Tag == expectedCaa.Tag &&
+                actualCaa.Data == expectedCaa.Data,
+            CnameDnsRecordModel expectedCname =>
+                actual is CnameDnsRecordModel actualCname && actualCname.Data == expectedCname.Data,
+            DsDnsRecordModel expectedDs =>
+                actual is DsDnsRecordModel actualDs &&
+                actualDs.Tag == expectedDs.Tag &&
+                actualDs.Alg == expectedDs.Alg &&
+                actualDs.Digest == expectedDs.Digest &&
+                actualDs.Data == expectedDs.Data,
+            MxDnsRecordModel expectedMx =>
+                actual is MxDnsRecordModel actualMx &&
+                actualMx.Data == expectedMx.Data &&
+                actualMx.Priority == expectedMx.Priority,
+            NsDnsRecordModel expectedNs =>
+                actual is NsDnsRecordModel actualNs && actualNs.Data == expectedNs.Data,
+            SrvDnsRecordModel expectedSrv =>
+                actual is SrvDnsRecordModel actualSrv &&
+                actualSrv.Data == expectedSrv.Data &&
+                actualSrv.Priority == expectedSrv.Priority &&
+                actualSrv.Weight == expectedSrv.Weight &&
+                actualSrv.Port == expectedSrv.Port,
+            TlsaDnsRecordModel expectedTlsa =>
+                actual is TlsaDnsRecordModel actualTlsa &&
+                string.Equals(actualTlsa.Data, expectedTlsa.Data, StringComparison.OrdinalIgnoreCase) &&
+                actualTlsa.Usage == expectedTlsa.Usage &&
+                actualTlsa.Selector == expectedTlsa.Selector &&
+                actualTlsa.Dtype == expectedTlsa.Dtype,
+            TxtDnsRecordModel expectedTxt =>
+                actual is TxtDnsRecordModel actualTxt && actualTxt.Data == expectedTxt.Data,
+            _ => false
+        };
+
+        Require(valid, $"The {stage} {expected.Type} DNS record had an unexpected payload.");
     }
 
     private static async Task TestForwardsAsync(
@@ -367,6 +605,15 @@ internal sealed class Program
             }
         }
 
+        if (state.AnameDataToCleanup is not null)
+        {
+            var records = await api.ListDnsRecordsAsync(domainId);
+            foreach (var record in records.Where(record => IsTrackedAnameRecord(record, state)))
+            {
+                await api.DeleteDnsRecordByIdAsync(domainId, record.Id);
+            }
+        }
+
         if (state.DnsHostsToCleanup.Count > 0)
         {
             var records = await api.ListDnsRecordsAsync(domainId);
@@ -386,14 +633,21 @@ internal sealed class Program
         var remainingRecords = await api.ListDnsRecordsAsync(domainId);
         Require(
             remainingRecords.All(record =>
-                !IsTrackedHost(record.Host, state.DnsHostsToCleanup)),
+                !IsTrackedHost(record.Host, state.DnsHostsToCleanup) &&
+                !IsTrackedAnameRecord(record, state)),
             "Cleanup left a DNS record behind.");
+        state.AnameDataToCleanup = null;
 
         WriteLine("Cleanup complete; no Playground test resources remain.");
     }
 
     private static bool IsDdnsRecord(DnsRecordModel record, SmokeTestState state) =>
         IsHost(record.Host, state.DdnsHost) || IsHost(record.Host, state.DdnsFqdn);
+
+    private static bool IsTrackedAnameRecord(DnsRecordModel record, SmokeTestState state) =>
+        state.AnameDataToCleanup is string data &&
+        record is AnameDnsRecordModel aname &&
+        IsHost(aname.Data, data);
 
     private static bool IsTrackedHost(string? actualHost, IEnumerable<string> expectedHosts) =>
         actualHost is not null && expectedHosts.Any(expected => IsHost(actualHost, expected));
@@ -442,6 +696,8 @@ internal sealed class Program
         public string DdnsFqdn { get; }
 
         public HashSet<string> DnsHostsToCleanup { get; } = new(StringComparer.OrdinalIgnoreCase);
+
+        public string? AnameDataToCleanup { get; set; }
 
         public HashSet<string> ForwardHostsToCleanup { get; } = new(StringComparer.OrdinalIgnoreCase);
     }

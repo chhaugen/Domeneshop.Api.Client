@@ -138,12 +138,16 @@ All endpoints are exposed through `IDomeneshopEndpoints`.
 The Playground is a manual smoke test, not the automated test harness. It exercises all endpoint groups:
 
 - Domain list, filter, and lookup operations.
-- DNS list, filtered list, create, lookup, update, and delete operations using a uniquely named A record.
+- DNS list and response deserialization for all 13 record types. CRUD operations for writable types use unique hosts (ANAME uses the root host when safe and ID-based list verification); HTTPS and SVCB are read-only and are only inspected. Record types rejected by the API are reported and skipped, and cleanup still removes any partially created records.
 - HTTP forward list, create, lookup, update, and delete operations.
 - Dynamic DNS create/update operations, with the resulting DNS record cleaned up.
 - Invoice list, status filters, and lookup operations when invoices are available.
 
 Each run uses unique DNS and forward host names. Forward test hosts are generated without hyphens to work around an observed Domeneshop forward-item route issue; the client does not reject hyphenated hosts. The Playground does not modify pre-existing records, and cleanup runs after both successful and failed runs. A successful run verifies that no test resources remain. Use a dedicated test account and domain.
+
+HTTPS and SVCB records are read-only through the public API. The Playground never attempts to create, update, or delete them; it only includes any returned HTTPS or SVCB records in its read output.
+
+ANAME is only supported at the root level by the live API. The Playground attempts an ANAME CRUD test at `@` only when no conflicting root DNS records or forwards exist; otherwise it skips ANAME without modifying existing resources. Its list verification uses the unfiltered DNS list and selects the test record by ID because the API does not support ANAME's root host/type filters.
 
 **Note on hyphenated forward hosts:** The official [python-domeneshop](https://github.com/domeneshop/python-domeneshop) and [domeneshop.js](https://github.com/domeneshop/domeneshop.js) clients pass the host directly in `/domains/{domainId}/forwards/{host}`; they do not specially filter, encode, or work around hyphens. If the API returns `404` for a hyphenated forward-item route, those clients surface the error too. The Playground's hyphen-free hosts are only a workaround, not a client-side restriction. Removing the hyphen only for lookup was also observed to return `404`, so it does not resolve the issue.
 

@@ -3,8 +3,11 @@ using System.Text.Json.Serialization;
 namespace Chhaugen.Domeneshop.Api.Client.Models;
 
 /// <summary>
-/// A service binding DNS record.
+/// A service binding DNS record returned by the API.
 /// </summary>
+/// <remarks>
+/// The public Domeneshop API exposes SVCB records for reading only.
+/// </remarks>
 public sealed record class SvcbDnsRecordModel : DnsRecordModel
 {
     /// <summary>
@@ -12,6 +15,7 @@ public sealed record class SvcbDnsRecordModel : DnsRecordModel
     /// </summary>
     [JsonPropertyName("priority")]
     [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.WriteAsString)]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Priority { get; init; }
 
     /// <summary>
@@ -24,6 +28,7 @@ public sealed record class SvcbDnsRecordModel : DnsRecordModel
     /// The validation status returned by the API.
     /// </summary>
     [JsonPropertyName("validated")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Validated { get; init; }
 
     /// <summary>

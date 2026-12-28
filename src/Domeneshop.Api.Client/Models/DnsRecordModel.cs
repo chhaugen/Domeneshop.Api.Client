@@ -25,6 +25,7 @@ public closed record class DnsRecordModel
     /// ID of DNS record.
     /// </summary>
     [JsonPropertyName("id")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
     public int Id { get; init; }
 
     /// <summary>
